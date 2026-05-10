@@ -1,36 +1,161 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Image Galery
 
-## Getting Started
+Application web de galerie d'images construite avec Next.js. Elle permet d'uploader une image, de lui associer un titre, puis de l'afficher dans une grille responsive avec un placeholder floute pendant le chargement.
 
-First, run the development server:
+## Fonctionnalites
+
+- Upload d'images via UploadThing
+- Creation d'une entree image avec titre et URL
+- Persistance des images dans PostgreSQL avec Prisma
+- Affichage des images dans une grille type bento
+- Generation de placeholders basse definition avec Sharp
+- Interface React avec Tailwind CSS, shadcn/ui et Sonner
+
+## Stack technique
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Prisma 7
+- PostgreSQL
+- UploadThing
+- Sharp
+- shadcn/ui
+
+## Prerequis
+
+- Node.js 20 ou version compatible avec Next.js 16
+- npm
+- Une base de donnees PostgreSQL
+- Un compte UploadThing
+
+## Installation
+
+Installez les dependances :
+
+```bash
+npm install
+```
+
+Configurez les variables d'environnement dans un fichier `.env` a la racine du projet :
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
+UPLOADTHING_TOKEN="votre_token_uploadthing"
+```
+
+Selon la configuration de votre compte UploadThing, les variables legacy `UPLOADTHING_SECRET` et `UPLOADTHING_APP_ID` peuvent aussi etre necessaires.
+
+## Base de donnees
+
+Generez le client Prisma :
+
+```bash
+npx prisma generate
+```
+
+Appliquez les migrations :
+
+```bash
+npx prisma migrate deploy
+```
+
+En developpement, vous pouvez aussi utiliser :
+
+```bash
+npx prisma migrate dev
+```
+
+Le modele principal est `Image` :
+
+```prisma
+model Image {
+  id        String   @id @default(uuid())
+  title     String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+```
+
+## Lancement
+
+Demarrez le serveur de developpement :
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrez ensuite [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts disponibles
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev
+```
 
-## Learn More
+Lance l'application en mode developpement.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Compile l'application pour la production.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run start
+```
 
-## Deploy on Vercel
+Lance l'application compilee.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run lint
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Execute ESLint.
+
+## Structure du projet
+
+```text
+app/
+  actions/image.ts           Actions serveur pour creer et lire les images
+  api/uploadthing/           Route API UploadThing
+  page.tsx                   Page principale de la galerie
+components/
+  image-uploader.tsx         Formulaire et dropzone d'upload
+  ui/                        Composants d'interface
+lib/
+  db.ts                      Client Prisma
+  sharp.ts                   Generation des placeholders d'images
+  uploadthing.ts             Helpers UploadThing cote client
+prisma/
+  schema.prisma              Schema Prisma
+  migrations/                Migrations de base de donnees
+```
+
+## Configuration des images distantes
+
+Next.js autorise actuellement les images provenant de l'hote UploadThing configure dans `next.config.ts` :
+
+```ts
+images: {
+  remotePatterns: [
+    {
+      hostname: "vpc3f7swh8.ufs.sh",
+    },
+  ],
+}
+```
+
+Si UploadThing fournit un autre domaine pour vos fichiers, mettez a jour cette configuration.
+
+## Deploiement
+
+Pour deployer l'application, configurez les variables d'environnement de production, appliquez les migrations Prisma sur la base cible, puis lancez le build :
+
+```bash
+npm run build
+```
+
+L'application peut etre deployee sur Vercel ou toute plateforme compatible Next.js avec acces a PostgreSQL.
